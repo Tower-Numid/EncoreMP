@@ -1,5 +1,12 @@
-# New Document 
-# :gear: EncoreMP :gear:
+
+```
+They retreated behind math, behind colour, behind the active principle itself.
+
+Baladas Demnevanni, 3E 427
+```
+# EncoreMP
+
+![EncoreMP Logo](EncoreMPlogo.png)
 
 Welcome to EncoreMP, an engine level overhaul of many of Morrowind's core gameplay mechanics. 
 
@@ -21,7 +28,7 @@ This is the seventh public beta release of EncoreMP: V0.94
 
 **Hosted at**: https://github.com/Tower-Numid/EncoreMP
 
-**Live release (V0.94) download page**: [add when setup]
+**Live release (V0.94) download page**: https://github.com/Tower-Numid/EncoreMP/releases/tag/0.94
 
 #### Required and optional ESP files
 - V0.94 requires the ESP `EncoreMPV094` to function as intended (this contains spell effect cost changes and minimal GMST changes)
