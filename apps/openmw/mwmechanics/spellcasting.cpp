@@ -306,7 +306,10 @@ namespace MWMechanics
                 float magnitude = effectIt->mMagnMin + Misc::Rng::rollDice(effectIt->mMagnMax - effectIt->mMagnMin + 1);
                 magnitude *= magnitudeMult;
 
-                // EncoreMP determine if spellcaster is allied to the player
+                // EncoreMP determine if spellcaster is allied to the player (same logic as is done for ally detection with melee damage)
+                // note that this checks for the ally to be following any player logged on to the server, not just the local player on their client
+                // this was done to prevent de-sync of client states, as it forces all the code to run the same regardless of whether the creature is your personal ally
+                // for PVP purposes, which EncoreMP is not designed for, it does not introduce any bugs
 
                 bool casterIsPlayerAlly = false;
 
@@ -358,7 +361,7 @@ namespace MWMechanics
                 {
                     if (caster == player)
                     {
-                        magnitude *= castenchantedDamagescale();
+                        magnitude *= magicDamageDealt();
                     }
                     else if (casterIsPlayerAlly)
                     {
@@ -375,7 +378,7 @@ namespace MWMechanics
                 {
                     if (caster == player)
                     {
-                        magnitude *= castenchantedDamagescale();
+                        magnitude *= magicDamageDealt();
                     }
                     else if (casterIsPlayerAlly)
                     {

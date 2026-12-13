@@ -1,7 +1,8 @@
-Current Version: 0.9.3
+Current Version: 0.9.4
 
 **Summary**
 
+V0.9.4 - Review of difficulty scaling, bug fixes, code cleaned, balancing adjustments, adjusted creature armour ratings, adjusted unarmoured ratings, reviewed and tweaked mercantile behaviour  (checksum 807)     
 V0.9.3 - Feature balance and code review, around one third of the new features reviewed in this pass (checksum 806)   
 V0.9.2 - Alchemy balance review, major enchanting review (checksum 805)    
 V0.9.1 - Adding new spell buying menu system, full spell effect cost review with many changes, minor XP gain adjustments, first wave of new server settings added for EncoreMP features (checksum to 804)    
@@ -10,6 +11,21 @@ V0.8.1 - Balancing (economy, enchanting, armorer, other misc changes) and option
 V0.8.0 - First public beta release (checksum 801)    
 
 **Changelog**
+
+V0.9.4
+- Cleaned up most the difficulty scaling code    
+- Fixed a hand to hand bug, enemies were scaling their H2H fatigue damage too much    
+- Adjusted on-strike enchantments to scale as per spell damage (previously they had been scaling as per melee damage as a balance decision, but it was decided to harmonise in V0.94)
+- Fixed bug where ally reflected damage was scaling slightly wrong (not enough to notice, due to some untidy code)
+- Lowered natural create armour ratings added by EncoreMP
+- Slightly lowered unarmoured ratings across the board, compared to previous EncoreMP implementations (they are still much higher than in the base game from 1-100 skill, and no longer scale exponentially)
+- Balance pass of mercantile:
+	- Disposition has more of an effect on bartering/haggling now, but still not as much as the base game (40% of the base game effect)
+	- Personality up to 100 now improves your bartering/haggling, for some reason previously in openMW/the base game the contribution was capped at 50 (personality above 50 didn't improve merchant prices any more)
+	- Haggling is slightly harder now, about 50% more difficulty
+	- Behind the scenes changes to the initial offer a merchant makes for an item
+	- A few bug fixes which resulted in the player earning slightly too much or too little xp in some cases
+
 
 V0.9.3  
 - Spell XP gain multiplier based on magicka cost was rebalanced. The new XP multiplier cap is 4x XP at 50 magicka, past this additional spell cost provides no further benefits to XP gain

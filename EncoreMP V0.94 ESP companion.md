@@ -1,12 +1,14 @@
-This file details all the changes made in the required ESP file for the V0.93 EncoreMP beta release, `EncoreMPV093.ESP`.
+This file details all the changes made in the required ESP file for the V0.94 EncoreMP beta release, `EncoreMPV094.ESP`.
 
 # GMSTs
 
 **Shops and mercantile**
 * `fBarterGoldResetDelay` set to 12 (from 24 in the base game)
 	* This value is how many hours it takes for in-world shops to reset their gold. It was accelerated because time does not advance when resting in multiplayer. Though server commands can be used in the chat window to skip ahead if needed.
-- `fDispositionMod` changed to 0.25 (from 1 in the base game)
-	- This value is a multiplier for how much your disposition with an NPC affects your haggling (but not bartering) success rates. It was dropped to 1/4 of the base game value to pair up with the changes made in the engine to how much disposition affects shop prices (disposition now also now has 1/4 of the original effect on those as well).
+- `fDispositionMod` changed to 0.40 (from 1 in the base game)
+	- This value is a multiplier for how much your disposition with an NPC affects your haggling (but not bartering) success rates. It was dropped to 40% of the base game value to pair up with the changes made in the engine to how much disposition affects shop prices (disposition now has 40% of the original effect on those as well).
+- `fBargainOfferMulti` changed to -6 (from -4 in the base game)
+	- This value governs how difficult it is to haggle, and more negative values increase the difficulty of haggling. So this change makes it 50% harder to haggle than in the base game.
 
 **Bribery (Speechcraft)**
 - `fBribe10Mod` set to 1 (from 35 in the base game)

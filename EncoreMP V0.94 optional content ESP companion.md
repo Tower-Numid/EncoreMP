@@ -1,4 +1,4 @@
-This file details all the changes made in the optional new content ESP file for the V0.93 EncoreMP beta release, `EncoreMPV093newcontent.ESP`
+This file details all the changes made in the optional new content ESP file for the V0.94 EncoreMP beta release, `EncoreMPV094newcontent.ESP`
 
 **Sections**
 1. Racial ability changes

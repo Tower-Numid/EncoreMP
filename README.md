@@ -17,15 +17,15 @@ If you enjoy this work please support tes3mp and OpenMW projects, without which 
 
 ### **EncoreMP project status**  
 
-This is the sixth public beta release of EncoreMP: V0.93
+This is the seventh public beta release of EncoreMP: V0.94
 
 **Hosted at**: https://github.com/Tower-Numid/EncoreMP
 
-**Live release (V0.93) download page**: [add when setup]
+**Live release (V0.94) download page**: [add when setup]
 
 #### Required and optional ESP files
-- V0.93 requires the ESP `EncoreMPV093` to function as intended (this contains spell effect cost changes and minimal GMST changes)
-- The optional content ESP `EncoreMPV093newcontent`  balances birth-signs and racial abilities
+- V0.94 requires the ESP `EncoreMPV094` to function as intended (this contains spell effect cost changes and minimal GMST changes)
+- The optional content ESP `EncoreMPV094newcontent`  balances birth-signs and racial abilities
 - The optional (but strongly recommended) spell buying ESPs update the magicka costs of spells for sale by NPCs (see the mechanics section for more details)
     - You should only load **one** of the three spell buying ESP files
     - These are a huge quality of life feature, but they are optional and can be left out if they conflict with other content
@@ -138,7 +138,7 @@ Note: Unless stated, all changes made by EncoreMP affect only the player. NPCs a
 - Enchanted weapons no longer display the "out of charge" message or play the "no charge" sound effect when you attack whist they have no charge
 
 #### Settings
-- As of V0.93 several new server settings have been added which allow you to toggle off some of EncoreMPs features via the server config file 
+- Several new server settings have been added which allow you to toggle off some of EncoreMPs features via the server config file 
 - Almost all EncoreMP features will be tied to server settings in the upcoming releases
 
 ### Installation Guide
@@ -150,16 +150,16 @@ To play EncoreMP you need
 #### Installation
 
 1. Download the release version of EncoreMP linked above    
-2. Copy the required ESP file `EncoreMPV093` into Morrowind's 'data files' folder, as you would do with other ESP mods     
+2. Copy the required ESP file `EncoreMPV043` into Morrowind's 'data files' folder, as you would do with other ESP mods     
 - `[2a]` (Optional but strongly recommended) Also copy over one of the spell list ESPs to enable updated spell magicka costs when buying from merchants (see below for more details on those)     
 - `[2b]` (Optional) Copy over the optional content ESP as well if you want to try out the new racial abilities and birth signs
-3. Unzip the rar file `EncoreMP.V0.93.beta.rar` anywhere on your computer that you are normally able to launch programs from    
-4. Within the unzipped file, the folder called `EncoreMP V0.93 beta` contains the new engine and server
+3. Unzip the rar file `EncoreMP.V0.94.beta.rar` anywhere on your computer that you are normally able to launch programs from    
+4. Within the unzipped file, the folder called `EncoreMP V0.94 beta` contains the new engine and server
 	- The .exe names are still `tes3mp` and `tesmp-server` but those are the new EncoreMP engine
 5. Set up a server exactly as you would do for normal tes3mp
 	- See here for general tes3mp server setup instructions https://github.com/TES3MP/TES3MP/wiki/Quickstart-guide
 	- You do the same thing for EncoreMP, you just launch EncoreMP from the .exe files within the Encore server folder you downloaded
-   - The default server `requiredDataFiles` for Encore lists Morrowind, Tribunal, Bloodmoon, and EncoreMPV093.ESP 
+   - The default server `requiredDataFiles` for Encore lists Morrowind, Tribunal, Bloodmoon, and EncoreMPV094.ESP 
    - You can update this to include any other mods in the same way that you would do normally for tes3mp
    - If want to use one of the Encore spell list ESPs the optional content ESP add them to the server required data files
 5. EncoreMP can then be played within the unzipped folder from anywhere on your computer  
@@ -168,9 +168,9 @@ To play EncoreMP you need
 #### A note on the spell list ESP files:
  - Using one of these ESPs is strongly recommended for quality of life. They will update the magicka costs of pre-made spells for sale at merchants for the content listed below:
  - Load only **one** of them!
-    - Use `EncoreMPV093Spells1Base` for Morrowind, Bloodmoon, and Tribunal
-    - Use `EncoreMPV093Spells2TRcore` for Morrowind, Bloodmoon, Tribunal, Tamriel Data, and Tamriel Mainland
-    - Use `EncoreMPV093Spells3TRall` for Morrowind, Bloodmoon, Tribunal, Tamriel Data, Tamriel Mainland, Project Cyrodil, and Skyrim Home of The Nords
+    - Use `EncoreMPV094Spells1Base` for Morrowind, Bloodmoon, and Tribunal
+    - Use `EncoreMPV094Spells2TRcore` for Morrowind, Bloodmoon, Tribunal, Tamriel Data, and Tamriel Mainland
+    - Use `EncoreMPV094Spells3TRall` for Morrowind, Bloodmoon, Tribunal, Tamriel Data, Tamriel Mainland, Project Cyrodil, and Skyrim Home of The Nords
 - If you have modded content not listed above you can still use it with or without these spell cost ESP files, the only consequence will be that any new pre-made spells added by the other modded content will not have their magicka costs automatically updated
     - You can make your own spell list ESPs to patch new content, see the notes on merchant spellbuying further down in this readme, and the compiling companion for how it works
 	- Right now this is a manual process, but after the V1.0 release the hope is to automate this via an ESP creation program that will be included in the download
@@ -235,7 +235,7 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 
 #### New difficulty tiers
 
-| Tier           | % Melee dealt [1] | % Melee taken | % Magic & other [2] dealt | % Magic & other [3] taken |
+| Tier           | % Melee dealt | % Melee taken | % Magic & other [1] dealt | % Magic & other [2] taken |
 | :------------: | :---------------: | :-----------: | :-----------------------: | :-----------------------: |
 | 1: Apprentice  | 100               | 100           | 100                       | 100                       |
 | 2: Journeyman  | 75                | 150           | 85                        | 125                       |
@@ -244,9 +244,9 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 | 5: Agent       | 20                | 400           | 33                        | 250                       |
 | 6: Nerevarine  | 15                | 500           | 25                        | 300                       |
  
-[1] Both melee and on-hit enchantments scale using these values  
-[2] Magic damage, hand to hand fatigue damage, and all types of damage dealt by player allies scale using these values  
-[3] Magic damage and hand to hand fatigue damage taken by the player scale using these values
+
+[1] Magic damage, hand to hand fatigue damage, and all types of damage dealt by player allies scale using these values  
+[2] Magic damage and hand to hand fatigue damage taken by the player scale using these values
  
 #### Notes on difficulty behaviour
 - Magic damage taken only affects damage dealt to the player by other actors, so drinking potions or using self damaging scrolls will not cause you to take any more damage, nor will you take more magic damage from scripted effects or environmental sources such as traps (intended for balance reasons)
@@ -267,7 +267,7 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 - Some examples of things that are not considered allies:
     - A neutral/passive NPC fighting nearby (e.g. a guard fighting a cliffracer)
     - Temporary allies from quests that do not follow the player
-	- Currently as of V0.93, a slight loophole: Anything summoned by an ally of the player is not considered the players "ally" (this is a very niche problem, you won't run into it during normal play)
+	- Currently as of V0.94, a slight loophole: Anything summoned by an ally of the player is not considered the players "ally" (this is a very niche problem, you won't run into it during normal play)
 
 
 #### How to change the difficulty tier
@@ -559,21 +559,9 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 - For the three armour skills (heavy, light, and medium) the equation used to determine armour rating when you are below skill level 30  has been adjusted to be less punishing
 - In the base game your armour rating from equipment is equal to:
 	-  `Armour rating * (your armour skill / 30)`
-- This meant that at 5 skill you only got 16% of the AR of a piece of equipment
-- This was changed to be less punishing since low skill levels now require more experience to advance in Encore
 - The new logic used to determine armour rating below skill 30:
 	-  `Armour rating * ((your armour skill + 5) / 35)` 
 - Then once you reach 30 skill level 30 it goes back to base game  behaviour
-- See the table below for how this practically works out at low skill levels
-
-| Skill | Base game % armour rating | EncoreMP % armour rating |
-| :-----: | :------------: | :------------: |
-| 5     | 16           | 28           |
-| 10    | 33           | 42           |
-| 15    | 50           | 57           |
-| 20    | 66           | 71           |
-| 25    | 83           | 85           |
-| 30    | 100          | 100          |
 
 
 ### Creatures: Innate armour ratings
@@ -582,9 +570,9 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 
 | Creature level | Armour rating |
 | :------------: | :-----------: | 
-| 0-4            | 10            |
-| 5-9            | 12            |
-| 10+            | 15            | 
+| 0-4            | 5            |
+| 5-9            | 8            |
+| 10+            | 12            | 
 
 
 - This was done to make creatures a little more durable overall, but the values were kept small to maximise balance compatibility with modded content
@@ -597,14 +585,6 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 	- This is quadratic scaling, so it was very weak unless you buffed your skill a lot, then it got too good
 - The new system adjusts the scaling so that you can achieve viable armour ratings at lower skill levels
 	- It also makes it so that your unarmoured score receives a % multiplier for having your agility or speed above 50
-- See the table below for the new armour ratings the player will receive, the logic linearly scales between the values shown
-
-| Unarmoured skill | Unarmoured rating |
-| :--------------: | :---------------: | 
-| 0-30             | 0-10 AR           |
-| 31-70            | 10-75 AR          |
-| 71-100           | 75-150 AR         | 
-
 - Your agility and speed attributes then modify this further, if either of them are above 50
 	- For both attributes, for every 2 points they are above 50, add 1% to your unarmoured rating
 	- For example at 100 speed and 50 agility you would receive a 1.25x multiplier to your AR
@@ -614,9 +594,11 @@ The difficulty tiers have been tuned for co-op multiplayer, so damage done is mo
 
 | Unarmoured skill | Unarmoured rating | +50% from 100 speed/agi |
 | :--------------: | :---------------: | :---------------: | 
-| 0-30             | 0-10 AR           |   0-15 AR         |
-| 31-70            | 10-75 AR          |   15-112 AR        |
-| 71-100           | 75-150 AR         |   112-225 AR       |
+| 0-30             | 0-7.5 AR           |   0 - 11 AR         |
+| 31-70            | 7.5-60 AR          |   11 - 90 AR        |
+| 71-100           | 60-135 AR         |   90 - 202 AR       |
+
+- Past skill 100, every additional skill level adds 1 flat armour rating (before attribute modifiers apply)
 
 
 ## [2.11] Mechanics: Armorer overhaul
@@ -697,22 +679,29 @@ The following changes have been made to increase the value of the skill
 - All of this is using the actual sale value of the items as you see it in the trade window, not their base value, so a higher mercantile skill will make it easier to earn XP (and trading with very skilled merchants will make it harder)
 
 ### Disposition has less of an effect on mercantile interactions
-- The engine was changed so that an NPC's disposition being above or below 50 now only has one quarter of the effect on mercantile bartering rates than it did in the base game
+- The engine was changed so that an NPC's disposition being above or below 50 now only has about half of the effect on mercantile bartering rates than it did in the base game
 	- Bartering rates are determined by disposition, attributes, and skill - in the old system the discounts from disposition were so large they tended to overshadow changes in your skill and personality, which made them feel less relevant past a certain point
-- To pair with this change, the GMST `fDispositionMod` has been set to 0.25, down from 1.0 in the base game
-	- This GMST controls how much disposition affects your ability to haggle, lowering it to 0.25 makes it 1/4th as effective at helping you haggle and brings haggling in line with the reduced effect disposition has on item sale values
+	- As of V0.94, you gain 40% of the skill bonus that you do from disposition in the base game, so at 100 disposition, you get an effective boost of +20 skill, instead of +50 in the base game
+- To pair with this change, the GMST `fDispositionMod` has been set to 0.40, down from 1.0 in the base game
+	- This GMST controls how much disposition affects your ability to haggle, lowering it to 0.40 makes it 40% as effective at helping you haggle and brings haggling in line with the reduced effect disposition has on item sale values
 
 ### Bartering and haggling rate caps
 - Bartering rates are what a merchant will offer your for an item initially, haggling is when you adjust the price via the + - buttons to try and get a better deal
 - Bartering rates have been hard capped to:
 	- You can never sell an item for more than 60% of it's base value, and you can never buy an item for less than 90% of it's base value
-	- You can never be asked to pay more than 150% of an item's value (if you have very sow skill), and you will always be able to sell an item for 20% of it's base value regardless of your skill
-- Haggling rates have been hard to:
+	- You can never be asked to pay more than 150% of an item's value (if you have very low skill), and you will always be able to sell an item for 20% of it's base value regardless of your skill
+- Haggling rates have been hard capped to:
 	- You can never haggle an item to sell for more than 110% of the initial offer made
 	- You can never haggle an item be sold for less than 90% of the initial offer made
 - Together these caps were needed, as several exploits existed in the base game (and this system), where with the right buffs you could buy an item and sell it right back to the same merchant for more than you paid via haggling
 	- Collectively these caps mean that even with perfect haggling, you can never sell an item for more than 70% of it's base value, and you can never buy an item for less than 80% of it's base value  
+- Behind the scenes, haggling has been made slightly harder as well, by adjusting the GMST `fBargainOfferMulti`
 - **Important note**: These caps do not apply to services like training, repairing, enchanting, etc, there is no limit to the discount you can achieve for these services (other than the natural limits that exist in the base game)
+
+#### Minor additional change: Personality can now contribute slightly more to bartering
+- In the OpenMW this is forked from (and I think in base game Morrowind), for some reason the engine capped how much personality could contribute to your bartering rates.  Previously there was no benefit to having a personality score above 50, in terms of calculating bartering rates, but it did properly apply uncapped to other social mechanics
+	- I have raised this cap to 100, so now personality scores up to 100 provide additional benefit to your bartering rates, but I haven't uncapped it fully for balance reasons
+
 
 ## [2.13] Mechanics: Alchemy overhaul
 
@@ -1019,9 +1008,9 @@ This is another section which is probably only of interest to modders.
 ### The pre-made spell ESPS  
 - There are three spell ESPs bundled in the release files that contain manually updated lists of spells
 - You should only load **one** of these ESPs depending on the content you are using:
-	- `EncoreMPV093Spells1Base` for Morrowind, Bloodmoon, and Tribunal
-	- `EncoreMPV093Spells2TRcore` for Morrowind, Bloodmoon, Tribunal, Tamriel data, and Tamriel mainland
-	- `EncoreMPV093Spells3TRall` for Morrowind, Bloodmoon, Tribunal, Tamriel data, Tamriel mainland, Project Cyrodil, and Skyrim Home of The Nords
+	- `EncoreMPV094Spells1Base` for Morrowind, Bloodmoon, and Tribunal
+	- `EncoreMPV094Spells2TRcore` for Morrowind, Bloodmoon, Tribunal, Tamriel data, and Tamriel mainland
+	- `EncoreMPV094Spells3TRall` for Morrowind, Bloodmoon, Tribunal, Tamriel data, Tamriel mainland, Project Cyrodil, and Skyrim Home of The Nords
 - As mentioned above, it does not matter too much if you don't load any of them, the only consequence is that pre-made spells for sale will still have their original magicka costs (a balance issue at most)
 - These are all up to date with the most recent main releases for these projects as of July 2026 (as of writing this poison song update has not yet been released)
 	- You can use them with older or newer releases of this content, the only consequence will be that some spells aren't captured and balanced
@@ -1198,14 +1187,14 @@ Feel free to contact the [team members](https://github.com/TES3MP/TES3MP/blob/ma
 # [6] Partner files
 
 **ESP companion**
-- This overhaul requires the ESP file `EncoreMPV093` to function as intended. This ESP adds no new content, it only changes magic effect costs, experience gain values, and some GMSTs
-- See the partner file "EncoreMP V0.93 ESP companion" for a full list of changes made by the ESP
+- This overhaul requires the ESP file `EncoreMPV094` to function as intended. This ESP adds no new content, it only changes magic effect costs, experience gain values, and some GMSTs
+- See the partner file "EncoreMP V0.94 ESP companion" for a full list of changes made by the ESP
 
 **ESP optional new content companion**
-- There is an optional ESP file which overhauls some content in the original game. This is not required, and EncoreMP is not balanced around it. As of V0.93 it includes racial ability changes, birth sign changes, and a change to the (tribunal) assassin spawn script that stops them appearing before level 10
-- See the partner file "EncoreMP V0.93 new content ESP companion" for a full list of changes
+- There is an optional ESP file which overhauls some content in the original game. This is not required, and EncoreMP is not balanced around it. As of V0.94 it includes racial ability changes, birth sign changes, and a change to the (tribunal) assassin spawn script that stops them appearing before level 10
+- See the partner file "EncoreMP V0.94 new content ESP companion" for a full list of changes
 
 **Compiling companion**
-- If you are curious about how the changes were made, or the finer details of the mechanics, have a look at the partner file "EncoreMP V0.93 compiling notes"
+- If you are curious about how the changes were made, or the finer details of the mechanics, have a look at the partner file "EncoreMP V0.94 compiling notes"
 - This file contains a complete list of all of the changes made to the base tes3mp code, and some comments on why many of the changes were made
 

@@ -1,6 +1,6 @@
 
 # Compiling Changelog
-For the V0.93 release    
+For the V0.94 release    
 
 This is a guide to the coding changes made, and the reasoning behind them. Hopefully it's useful if you want to change parts of the project yourself, or learn about the engine structure.        
 
@@ -801,20 +801,10 @@ float scaleDamage(float damage, const MWWorld::Ptr& attacker, const MWWorld::Ptr
 
 ### 9.3, Scaling on-strike and adding enchantment type detection
 
-Via the following changes, on-strike enchantments specifically are tied to their own damage scaling table, which also operates off of difficulty tier - for now it is identical to melee damage dealt, but it is coded separately for ease of balancing
+In V0.94 the different damage scaling for on-strike was removed, and now all on-strike effects scale using the generic magic damage scaling
 
-Tested and working for all effects, all sources of effect and also confirmed that absorb health correctly halves the magnitude of damage done and haling received  
 
-| Difficulty setting | Tier | % Melee Dealt | % Melee Taken | % Enchantment damage dealt |
-| ------------------ | ---- | ------------- | ------------- | -------------------------- |
-| Less than 0        | 1    | 100           | 100           | 100                        |
-| 1-50               | 2    | 75            | 150           | 75                         |
-| 51-100             | 3    | 50            | 200           | 50                         |
-| 101-150            | 4    | 30            | 300           | 30                         |
-| 151-200            | 5    | 20            | 400           | 20                         |
-| 201+               | 6    | 15            | 500           | 15                         |
-
-Within `difficultyscaling.cpp`
+Within `difficultyscaling.cpp`:   
 `float onstrikeDamageScale()` function added, which simply gets tier and via a switch table returns a float modifier which is applied to spell effect magnitude. Unlike melee damage, for ease of implementation and changes, this does not take the damage and modify/return it, instead it locally only generates the multiplier, and spell magnitude is adjusted in situ for on-strike enchantments
 
 Within `difficultyscaling.hpp`
@@ -827,15 +817,16 @@ float onstrikeDamageScale()
     switch (tier)
     {
     case 1: return 1.00f;
-    case 2: return 0.75f;
-    case 3: return 0.50f;
-    case 4: return 0.30f;
-    case 5: return 0.20f;
-    case 6: return 0.15f;
+    case 2: return 0.85f;
+    case 3: return 0.70f;
+    case 4: return 0.50f;
+    case 5: return 0.33f;
+    case 6: return 0.25f;
     default: return 1.0f;
     }
 }
 ```
+(Note that this is an exact copy of the general magic damage scaling as of V0.94)
 
 However for this to work I had to enable the inflict portion of the `spellcasting.cpp` functions to get enchantment type (so I could filter there by enchantment type)
 
@@ -975,11 +966,11 @@ I scaled down this damage less aggressively than with melee, as unlike melee you
 
 Code changes,
 `difficultyscaling.hpp` updated to include new function,
-`float castenchantedDamagescale();`,
+`float magicDamageDealt();`,
 that function added to `difficultyscaling.cpp` and does,
 
 ```
-float castenchantedDamagescale()
+float magicDamageDealt()
 {
     int tier = difficultyTier();
     switch (tier)
@@ -995,12 +986,12 @@ float castenchantedDamagescale()
 }
 ```
 
-then in `spellcasting.cpp`, a duplicate of the if statement used for on-strike damage modification was added with two changes, 1. it checks for on-use, 2. it applies `castenchantedDamagescale` instead
+then in `spellcasting.cpp`, a duplicate of the if statement used for on-strike damage modification was added with two changes, 1. it checks for on-use, 2. it applies `magicDamageDealt` instead
 
 ```
 if ((mEnchantmentType == ESM::Enchantment::CastOnce || mEnchantmentType == ESM::Enchantment::WhenUsed) && target != player && caster == player && (effectholder == 14 || effectholder == 15 || effectholder == 16 || effectholder == 18 || effectholder == 23 || effectholder == 27 || effectholder == 86))
 {
-    magnitude *= castenchantedDamagescale();
+    magnitude *= magicDamageDealt();
 }
 ```
 
@@ -1363,7 +1354,7 @@ Replaced with
 
             if (attacker != player)
             {
-                x *= castenchantedDamagescale();
+                x *= magicDamageDealt();
             }
 
 ```
@@ -1442,19 +1433,20 @@ so that only in cases were armour is being calculated for the player, and their 
 
 Within `npc.cpp` the function `getArmorRating` calculates player armour rating locally
 
-The function has a fork in it's logic for if the armour class is being calculated for the player. The below logic fork was inserted into the original function, immediately after it calculates the unarmoured score normally via `ratings[i] = (fUnarmoredBase1 * unarmoredSkill) * (fUnarmoredBase2 * unarmoredSkill);.`
+The function has a fork in it's logic for if the armour class is being calculated for the player. The below logic fork was inserted into the original function, immediately after it calculates the unarmoured score normally via   
+`ratings[i] = (fUnarmoredBase1 * unarmoredSkill) * (fUnarmoredBase2 * unarmoredSkill);`
 
 It was done this way for testing. The engine still generates the armour score using the original logic first, and then the if the pointer is the player, then the new logic fork overwrites that value with the new one.
 
 I could also have done a true fork to split the old and new equations, but I structured it in this way (to be overwritten) purely for code testing purposes and have not reverted it. It doesn't matter either way, the effect is the same, that the following code block is what calculates the player's unarmoured score.
 
-The result is:
-For skill levels below 30, `AC = Skill/3`
-For skill levels 30 to 70,`AC = 10 + ( (Skill - 30) * 1.625 )`
-For skill levels above 70`AC = 75 + ( (Skill - 70) * 2.5 )`
+The result is:  
+For skill levels below 30, `AC = Skill/4`  
+For skill levels 30 to 70,`AC = 7.5 + ( (Skill - 30) * 1.3 )`  
+For skill levels 70 to 100, `AC = 60 + ( (Skill - 70) * 2.5 )`  
+For skill levels above 100, `AC = 135 + (skill - 100)`  
 
-x1.25 at 100 agi
-x1.25 at 100 speed
+Then whatever values comes out of the above, the two attribute multipliers for speed and agility apply, each giving up to a 1.25 multiplier at 100
 
 
 ```
@@ -1467,22 +1459,27 @@ x1.25 at 100 speed
                 {
                     float playerunarmoured = 0.0f;
                     float unarmouredskillmod = 0.0f;
-
-                    if (unarmoredSkill < 30.0f)
+                    if (unarmoredSkill > 100.0f)
                     {
-                        unarmouredskillmod = (unarmoredSkill / 3.0f);
+                        unarmouredskillmod += 135.0f;
+                        unarmouredskillmod += ((unarmoredSkill - 100.0f));
+                        playerunarmoured += unarmouredskillmod;
+                    }
+                    else if (unarmoredSkill < 30.0f)
+                    {
+                        unarmouredskillmod = (unarmoredSkill / 4.0f);
                         playerunarmoured += unarmouredskillmod;
                     }
                     else if (unarmoredSkill < 70.0f)
                     {
-                        unarmouredskillmod += 10.0f;
-                        unarmouredskillmod += ((unarmoredSkill - 30.0f )*1.625f);
+                        unarmouredskillmod += 7.50f;
+                        unarmouredskillmod += ((unarmoredSkill - 30.0f )*1.30f);
                         playerunarmoured += unarmouredskillmod;
                     }
                     else
                     {
-                        unarmouredskillmod += 75.0f;
-                        unarmouredskillmod += ((unarmoredSkill - 70.0f)*2.5f);
+                        unarmouredskillmod += 60.0f;
+                        unarmouredskillmod += ((unarmoredSkill - 70.0f)*2.50f);
                         playerunarmoured += unarmouredskillmod;
                     }
 
@@ -1543,28 +1540,28 @@ Now it reads
         // Equipment armor rating is deliberately ignored.
 
         float creaturearmour = 0.0f;
-        creaturearmour += 10.0f;
+        creaturearmour += 5.0f;
         creaturearmour += getCreatureStats(ptr).getMagicEffects().get(ESM::MagicEffect::Shield).getMagnitude();
 
         int creaturelevel = getCreatureStats(ptr).getLevel();
 
         if (creaturelevel >= 5)
         {
-            creaturearmour += 2.0f;
+            creaturearmour += 3.0f;
         }
 
         if (creaturelevel >= 10)
         {
-            creaturearmour += 3.0f;
+            creaturearmour += 4.0f;
         }
 
         return creaturearmour;
     }
 ```
 
-The effect is creature armour rating is now 10AC at a minimum for everything, the full logic is now
+The effect is creature armour rating is now 5AC at a minimum for everything, the full logic is now
 
-10 + shield + level boost (which is +2 at level 5+, and +5 at level 10+)
+5 + shield magnitude + level boost (which is +3 at level 5+, and +7 cumulative at level 10+)
 
 ## 13, Armorer
 
@@ -2333,7 +2330,7 @@ Disposition is processed via `getDerivedDisposition`. Exactly what it does is n
 Disposition has been reduced in importance by adjusting the base game function to include
 
 ```
-float dispositionmodified = ((clampedDisposition - 50) * 0.25f);
+float dispositionmodified = ((clampedDisposition - 50) * 0.40f);
 float pcTerm = (dispositionmodified + a + b + c) * playerStats.getFatigueTerm();
 ```
 
@@ -2343,12 +2340,67 @@ whereas before it said
 float pcTerm = (clampedDisposition - 50 + a + b + c) * playerStats.getFatigueTerm();
 ```
 
-The result is that now every 4 points of disposition above or below 50 adds or removes 1 effective mercantile skill, and the highest effective boost you can get at 100 disposition is + 12.5 mercantile levels.
+The result is that now every 2.5 points of disposition above or below 50 adds or removes 1 effective mercantile skill, and the highest effective boost you can get at 100 disposition is + 20 mercantile levels.
 
+
+#### 16.2.1.1, Personality up to 100 now contributes to bartering rates
+
+This is technically an unrelated change to the above, but I have grouped it with the bartering changes for ease of readability
+
+The function `getBarterOffer` in `mechanicsmanager.imp` was updated to:
+
+```
+    int MechanicsManager::getBarterOffer(const MWWorld::Ptr& ptr, int basePrice, bool buying)
+    {
+        // Make sure zero base price items/services can't be bought/sold for 1 gold
+        // and return the intended base price for creature merchants
+        if (basePrice == 0 || ptr.getTypeName() == typeid(ESM::Creature).name())
+            return basePrice;
+
+        const MWMechanics::NpcStats &sellerStats = ptr.getClass().getNpcStats(ptr);
+
+        MWWorld::Ptr playerPtr = getPlayer();
+        const MWMechanics::NpcStats &playerStats = playerPtr.getClass().getNpcStats(playerPtr);
+
+        // I suppose the temporary disposition change (second param to getDerivedDisposition()) _has_ to be considered here,
+        // otherwise one would get different prices when exiting and re-entering the dialogue window...
+        int clampedDisposition = getDerivedDisposition(ptr);
+        float a = std::min(playerPtr.getClass().getSkill(playerPtr, ESM::Skill::Mercantile), 100.f);
+        float b = std::min(0.1f * playerStats.getAttribute(ESM::Attribute::Luck).getModified(), 10.f);
+        float c = std::min(0.2f * playerStats.getAttribute(ESM::Attribute::Personality).getModified(), 20.f);
+        float d = std::min(ptr.getClass().getSkill(ptr, ESM::Skill::Mercantile), 100.f);
+        float e = std::min(0.1f * sellerStats.getAttribute(ESM::Attribute::Luck).getModified(), 10.f);
+        float f = std::min(0.2f * sellerStats.getAttribute(ESM::Attribute::Personality).getModified(), 20.f);
+        float dispositionmodified = ((clampedDisposition - 50) * 0.40f);
+        float pcTerm = (dispositionmodified + a + b + c) * playerStats.getFatigueTerm();
+        float npcTerm = (d + e + f) * sellerStats.getFatigueTerm();
+        float buyTerm = 0.01f * (120 - 0.5f * (pcTerm - npcTerm));
+        float sellTerm = 0.01f * (40 - 0.5f * (npcTerm - pcTerm));
+        int offerPrice = int(basePrice * (buying ? buyTerm : sellTerm));
+        return std::max(1, offerPrice);
+    }
+```
+
+This includes changes on the lines
+```
+float c = std::min(0.2f * playerStats.getAttribute(ESM::Attribute::Personality).getModified(), 20.f);
+float f = std::min(0.2f * sellerStats.getAttribute(ESM::Attribute::Personality).getModified(), 20.f);
+
+```
+
+Which previously said
+
+```
+float c = std::min(0.2f * playerStats.getAttribute(ESM::Attribute::Personality).getModified(), 10.f);
+float f = std::min(0.2f * sellerStats.getAttribute(ESM::Attribute::Personality).getModified(), 10.f);
+```
+
+The value at the end, 10/20.f, is a hard cap on how many effective skill levels personality can contribute to the bartering logic. The previous cap of 10 meant that personality above 50 had no additional effect on this logic.
+The change means that personality up to 100 now contributes to this logic, but I left it capped at 100 for now rather than fully uncapping for balance reasons.
 
 ### 16.2.2, Mercantile disposition has reduced effect on haggling
 
-Not actually a compiling level change, but listed here as it complements the engine level change made above. At an ESP level the GMST `fDispositionMod` governs the extent to which disposition affects haggling, it is 1.0 by default and was adjusted to 0.25 so that 4 points of disposition above or below 50 add or remove 1 effective mercantile level. Now as with bartering, the maximum benefit you can get from 100 disposition is +12.5 effective mercantile levels.
+Not actually a compiling level change, but listed here as it complements the engine level change made above. At an ESP level the GMST `fDispositionMod` governs the extent to which disposition affects haggling, it is 1.0 by default and was adjusted to 0.40 so that every 2.5 points of disposition above or below 50 add or remove 1 effective mercantile level. Now as with bartering, the maximum benefit you can get from 100 disposition is +20 effective mercantile levels.
 
 
 ### 16.2.3, Adjustments to min and max buy/sell rates
@@ -2371,6 +2423,22 @@ These two additions mean that no matter your skill, and no matter the merchant, 
 
 Note: these are local changes to item selling and buying, since this change is hosted within `tradewindow.cpp`, as a result all other service charges remain uncapped and be reduced much more than to 90%, if you have a high enough mercantile skill
 
+Also to accomodate the changes to buy/sell caps, within `getBarterOffer` the lines:
+```
+float buyTerm = 0.01f * (100 - 0.5f * (pcTerm - npcTerm));
+float sellTerm = 0.01f * (50 - 0.5f * (npcTerm - pcTerm));
+```
+
+Were updated to:
+```
+float buyTerm = 0.01f * (120 - 0.5f * (pcTerm - npcTerm));
+float sellTerm = 0.01f * (40 - 0.5f * (npcTerm - pcTerm));
+```
+
+Since I changed the barter caps to 20-60% for selling and 150-90% for buying, the resulting curves of buy/sell prices for player vs merchant skill become lop-sided and it was too easy to hit the max rates before caps applied.
+
+The values at the start of the brackets are the buy/sell rates when your skill (and all other factors) is equal to the merchants. So before if you both had 50 skill, you would have bought at 100% and sold at 50%. Now when all things are equal you sell at 40% and buy at 120%.
+
 ### 16.2.4, Setting a hard limit on haggling of 10%
 `trading.cpp`
 
@@ -2390,9 +2458,10 @@ this clause has been added to it
 
 This gets the ratio between what the player wants and what the merchant wants. If the amount exceeds 110% or is below 90%, then it sets x to 0 (you cannot succeed). 
 
-This way you can still haggle past this point for one off purchases, but you cannot sell or buy anything that has been haggled past 10% of the original offer value. Combined with the previous buy cap of 90% (in the buy rate fix above) and the sell cap of 60%, this means at the absolute best you can haggle to a 80% buy and 70% sell rate, which prevents breaking even and circulating items infinitely for free XP (in the new XP gain system, covered below).
+This way you can still haggle past this point for one off purchases, but you cannot sell or buy anything that has been haggled past 10% of the original offer value. Combined with the previous buy cap of 90% (in the buy rate fix above) and the sell cap of 60%, this means at the absolute best you can haggle to a 80% buy and 70% sell rate, which prevents breaking even, or circulating items infinitely for free XP (which would be a problem in the new XP gain system, covered below).
 
 This is a very aggressive and crude fix, and will likely be replaced with something more nuanced in a later version, but for now it serves it's purpose without introducing any bugs.
+- To add to this, as of V0.94 haggling is about 50% harder (requiring 50% more skill to achieve the same haggling outcome as in core), so the hard cap should be run into slightly less often, but this is still not a final fix
 
 ### 16.2.5, XP gain overhaul
 
@@ -2473,99 +2542,198 @@ Experience gain from haggling has been removed, now XP is gained from the value 
 
 Within `tradewindow.cpp` the `onOfferButtonClicked` function was updated extensively.
 
-**The final function additions are:**
+The new version is below, this includes various bug fixes added in V0.94
 
-[1] Snapshot the amount of gold being transferred, if it is positive (meaning if it is towards the player). This is used in part [2]. This addition was done right before the sub-function tagged with `// transfer the gold`.
-
-[1] snapshot of gold being transferred
 ```
-        ///snapshot the gold you recieve, if any, for DC XP calculations further down
+    void TradeWindow::onOfferButtonClicked(MyGUI::Widget* _sender)
+    {
+        TradeItemModel* playerItemModel = MWBase::Environment::get().getWindowManager()->getInventoryWindow()->getTradeModel();
+
+        const MWWorld::Store<ESM::GameSetting> &gmst =
+            MWBase::Environment::get().getWorld()->getStore().get<ESM::GameSetting>();
+
+        // were there any items traded at all?
+        const std::vector<ItemStack>& playerBought = playerItemModel->getItemsBorrowedToUs();
+        const std::vector<ItemStack>& merchantBought = mTradeModel->getItemsBorrowedToUs();
+        if (playerBought.empty() && merchantBought.empty())
+        {
+            // user notification
+            MWBase::Environment::get().getWindowManager()->
+                messageBox("#{sBarterDialog11}");
+            return;
+        }
+
+        MWWorld::Ptr player = MWMechanics::getPlayer();
+        int playerGold = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
+
+        // check if the player can afford this
+        if (mCurrentBalance < 0 && playerGold < std::abs(mCurrentBalance))
+        {
+            // user notification
+            MWBase::Environment::get().getWindowManager()->
+                messageBox("#{sBarterDialog1}");
+            return;
+        }
+
+        // check if the merchant can afford this
+        if (mCurrentBalance > 0 && getMerchantGold() < mCurrentBalance)
+        {
+            // user notification
+            MWBase::Environment::get().getWindowManager()->
+                messageBox("#{sBarterDialog2}");
+            return;
+        }
+
+        // check if the player is attempting to sell back an item stolen from this actor
+        for (const ItemStack& itemStack : merchantBought)
+        {
+            if (MWBase::Environment::get().getMechanicsManager()->isItemStolenFrom(itemStack.mBase.getCellRef().getRefId(), mPtr))
+            {
+                std::string msg = gmst.find("sNotifyMessage49")->mValue.getString();
+                msg = Misc::StringUtils::format(msg, itemStack.mBase.getClass().getName(itemStack.mBase));
+                MWBase::Environment::get().getWindowManager()->messageBox(msg);
+
+                MWBase::Environment::get().getMechanicsManager()->confiscateStolenItemToOwner(player, itemStack.mBase, mPtr, itemStack.mCount);
+
+                onCancelButtonClicked(mCancelButton);
+                MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
+                return;
+            }
+        }
+
+        bool offerAccepted = mTrading.haggle(player, mPtr, mCurrentBalance, mCurrentMerchantOffer);
+
+        // apply disposition change if merchant is NPC
+        if (mPtr.getClass().isNpc()) {
+            int dispositionDelta = offerAccepted
+                ? gmst.find("iBarterSuccessDisposition")->mValue.getInteger()
+                : gmst.find("iBarterFailDisposition")->mValue.getInteger();
+
+            MWBase::Environment::get().getDialogueManager()->applyBarterDispositionChange(dispositionDelta);
+        }
+
+        // display message on haggle failure
+        if (!offerAccepted) {
+            MWBase::Environment::get().getWindowManager()->
+                messageBox("#{sNotifyMessage9}");
+            return;
+        }
+
+        // make the item transfer
+        mTradeModel->transferItems();
+        playerItemModel->transferItems();
+
+        // EncoreMP, snapshot the gold you recieve, if any, for EncoreMP XP calculations further down
         int goldRecieved = 0;
         if (mCurrentBalance > 0)
         {
             goldRecieved = mCurrentBalance;
         }
-```
 
-[2] The main XP assigning function
 
-```
-        /// DC system for calcualting XP gained from sales
+        // transfer the gold
+        if (mCurrentBalance != 0)
+        {
+            addOrRemoveGold(mCurrentBalance, player);
 
-        int sumBaseSold = 0;
-        int sumBasePurchased = 0;
+            /*
+                Start of tes3mp change (major)
+
+                Don't unilaterally change the merchant's gold pool on our client and instead let the server do it
+            */
+            //mPtr.getClass().getCreatureStats(mPtr).setGoldPool(
+            //    mPtr.getClass().getCreatureStats(mPtr).getGoldPool() - mCurrentBalance);
+
+            mwmp::ObjectList *objectList = mwmp::Main::get().getNetworking()->getObjectList();
+            objectList->reset();
+            objectList->packetOrigin = mwmp::CLIENT_GAMEPLAY;
+            MWMechanics::CreatureStats& merchantCreatureStats = mPtr.getClass().getCreatureStats(mPtr);
+            objectList->addObjectMiscellaneous(mPtr, merchantCreatureStats.getGoldPool() - mCurrentBalance, merchantCreatureStats.getLastRestockTime().getHour(),
+                merchantCreatureStats.getLastRestockTime().getDay());
+            objectList->sendObjectMiscellaneous();
+            /*
+                End of tes3mp change (major)
+            */
+        }
+
+        // Start of EncoreMP system for calculating XP gain from value of items sold
+
+        int sumSold = 0;
+        int sumPurchased = 0;
 
         if (!merchantBought.empty())
         {
-            ///sum the base gold value of all items you are selling
+            // Sum the capped barter value of all items you are selling
             for (const ItemStack& stack : merchantBought)
             {
-                MWWorld::Ptr objectPtr = stack.mBase;
-                int singleValue = objectPtr.getClass().getValue(objectPtr);
+                // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                const int cap = static_cast<int>(std::max(1.f, 0.60f * basePrice));
+                const int lowcap = static_cast<int>(0.20f * basePrice);
 
-                for (int i = 0; i < stack.mCount; ++i)
-                {
-                    if (singleValue > 0)
-                    {
-                        sumBaseSold += singleValue;
-                    }
-                }
+                const int sellingPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, false);
+
+                int localSellPrice = std::max(lowcap, sellingPrice);
+                localSellPrice = std::min(cap, localSellPrice);
+
+                sumSold += localSellPrice;
             }
 
-            ///sum the base gold value of all items you are recieving
+            // Sum the capped barter value of all items you are recieving
             if (!playerBought.empty())
             {
                 for (const ItemStack& stack : playerBought)
                 {
-                    MWWorld::Ptr objectPtr = stack.mBase;
-                    int singleValue = objectPtr.getClass().getValue(objectPtr);
+                    // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                    const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                    const int cap = static_cast<int>(std::max(1.f, 0.90f * basePrice));
+                    const int lowcap = static_cast<int>(1.50f * basePrice);
 
-                    for (int i = 0; i < stack.mCount; ++i)
-                    {
-                        if (singleValue > 0)
-                        {
-                            sumBasePurchased += singleValue;
-                        }
-                    }
+                    const int buyingPrice =MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, true);
+
+
+                    int localBuyPrice = std::max(cap, buyingPrice);
+                    localBuyPrice = std::min(lowcap, localBuyPrice);
+
+                    sumPurchased += localBuyPrice;
                 }
 
             }
 
         }
 
-        MWWorld::Ptr playerPtr = MWBase::Environment::get().getWorld()->getPlayerPtr();
+        //MWWorld::Ptr playerPtr = MWBase::Environment::get().getWorld()->getPlayerPtr();
 
-        /// calculate the barter value of everything you sold
-        const int barterItemsSold = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(playerPtr, sumBaseSold, false);
 
-        ///calculate the barter value of everything you purchased
-        const int barterItemsPurchased = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(playerPtr, sumBasePurchased, true);
+        // Sum the gold you recieved and the barter value of the items you recieved
+        // To account for the player potentially recieving items in return for items, rather than gold
+        int totalValuePurchased = (sumPurchased + goldRecieved);
 
-        ///sum the gold you recieved and the barter value of the items you recieved
-        int totalValuePurchased = (barterItemsPurchased + goldRecieved);
+        // Cap the total value of what you have gained to be no more than the barter value of what you sold
+        // So that when selling you do not gain XP for the value of items recieved in return when they exceed your sale value
+        // Which could happen if you buy something for items in return, and have to top up the exchange with your own gold
+        totalValuePurchased = std::min(sumSold, totalValuePurchased);
 
-        ///cap the total value of what you have gained to be no more than the barter value of what you sold
-        totalValuePurchased = std::min(barterItemsSold, totalValuePurchased);
-
-        ///calculate the ratio of what your items were worth in this transaction to what you got
+        // Calculate the ratio of what your items were worth in this transaction to what you got
+        // This is to penalise XP gain if you are intentionally discounting your sale to get rid of items
         float xpMultiplier = 1.0f;
-        if (barterItemsSold > 0)
+        if (sumSold > 0)
         {
-            xpMultiplier = ((float)totalValuePurchased / (float)barterItemsSold);
+            xpMultiplier = ((float)totalValuePurchased / (float)sumSold);
         }
 
-        /// use the barter value of items sold to determine XP gain
+        // Use the barter value of items sold to determine XP gain
         float xpAwardIncrements = 0.0f;
-        if (barterItemsSold > 0)
+        if (sumSold > 0)
         {
-            xpAwardIncrements = (float(barterItemsSold) / 50.0f);
+            xpAwardIncrements = (float(sumSold) / 50.0f);
         }
 
-        ///apply the multiplier for potentially underselling items
+        // Apply the multiplier for potentially underselling items
         xpAwardIncrements *= xpMultiplier;
 
-        ///award experience if items were sold for a non zero value
-        if (barterItemsSold > 0)
+        // Award experience if items were sold for a non zero value
+        if (sumSold > 0)
         {
             if (xpAwardIncrements > 0.0f)
             {
@@ -2574,21 +2742,117 @@ Within `tradewindow.cpp` the `onOfferButtonClicked` function was updated extensi
         }
 
 
-        /// end of DC xp gain system
+        // End of EncoreMP system for calculating XP gain from value of items sold
+
+
+        eventTradeDone();
+
+        MWBase::Environment::get().getWindowManager()->playSound("Item Gold Up");
+        MWBase::Environment::get().getWindowManager()->removeGuiMode(GM_Barter);
+    }
 ```
 
-How this works,
-1. Snapshot the total value of gold being exchanged, and save it if it is a positive amount (which means in the engine that it is an amount being transferred to the player from an NPC)
+**The final function logis is:**
+
+1. Snapshot the amount of gold being transferred, if it is positive (meaning if it is towards the player)
+
+
+```
+        // EncoreMP, snapshot the gold you recieve, if any, for EncoreMP XP calculations further down
+        int goldRecieved = 0;
+        if (mCurrentBalance > 0)
+        {
+            goldRecieved = mCurrentBalance;
+        }
+```
 2. If the player is selling something, get the sum base value of all items being sold
+
+```
+            // Sum the capped barter value of all items you are selling
+            for (const ItemStack& stack : merchantBought)
+            {
+                // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                const int cap = static_cast<int>(std::max(1.f, 0.60f * basePrice));
+                const int lowcap = static_cast<int>(0.20f * basePrice);
+
+                const int sellingPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, false);
+
+                int localSellPrice = std::max(lowcap, sellingPrice);
+                localSellPrice = std::min(cap, localSellPrice);
+
+                sumSold += localSellPrice;
+            }
+```
+
+
 3. If in the same transaction the player is buying something (so a partial exchange for gold and items), get the sum base value of all items being received
-4. Calculate the 'barter value' of all items being sold (the initial value they are offered at via the `getbarteroffer` function)
-5. Calculate the 'barter value' of all items being bought in the same transaction (the initial value they are offered at via the `getbarteroffer` function)
-6. Calculate the sum value of everything you received, in gold and barter value of items, but cap that sum value at no more than the barter value of what you sold.
-	1. This cap is needed otherwise you can sell an item for 100g, buy 10,000g worth of items, and without this cap end up getting XP for 'selling' 10,000g worth of items
-7. Calculate the ratio of the barter value of your items sold, to the value of what you got from the transaction (using the cap set in step 6)
-8. Calculate the amount of XP you will be awarded, in increments of 0.3xp, based on the amount of barter value you sold. In the version this is 50gp per 0.3xp, or about 166.7gp per XP
-9. Apply a potential step down multiplier to that XP amount used the ratio calculated in step 7. This means that if you intentionally undersell items to get rid of them, you will get proportionally less XP (as that is not something that a good merchant would do!)
-10. Award XP, using the value calculated in step 9 as the extra factor
+
+```
+            if (!playerBought.empty())
+            {
+                for (const ItemStack& stack : playerBought)
+                {
+                    // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                    const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                    const int cap = static_cast<int>(std::max(1.f, 0.90f * basePrice));
+                    const int lowcap = static_cast<int>(1.50f * basePrice);
+
+                    const int buyingPrice =MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, true);
+
+
+                    int localBuyPrice = std::max(cap, buyingPrice);
+                    localBuyPrice = std::min(lowcap, localBuyPrice);
+
+                    sumPurchased += localBuyPrice;
+                }
+```
+
+4. Then
+
+```
+        //MWWorld::Ptr playerPtr = MWBase::Environment::get().getWorld()->getPlayerPtr();
+
+
+        // Sum the gold you recieved and the barter value of the items you recieved
+        // To account for the player potentially recieving items in return for items, rather than gold
+        int totalValuePurchased = (sumPurchased + goldRecieved);
+
+        // Cap the total value of what you have gained to be no more than the barter value of what you sold
+        // So that when selling you do not gain XP for the value of items recieved in return when they exceed your sale value
+        // Which could happen if you buy something for items in return, and have to top up the exchange with your own gold
+        totalValuePurchased = std::min(sumSold, totalValuePurchased);
+
+        // Calculate the ratio of what your items were worth in this transaction to what you got
+        // This is to penalise XP gain if you are intentionally discounting your sale to get rid of items
+        float xpMultiplier = 1.0f;
+        if (sumSold > 0)
+        {
+            xpMultiplier = ((float)totalValuePurchased / (float)sumSold);
+        }
+
+        // Use the barter value of items sold to determine XP gain
+        float xpAwardIncrements = 0.0f;
+        if (sumSold > 0)
+        {
+            xpAwardIncrements = (float(sumSold) / 50.0f);
+        }
+
+        // Apply the multiplier for potentially underselling items
+        xpAwardIncrements *= xpMultiplier;
+
+        // Award experience if items were sold for a non zero value
+        if (sumSold > 0)
+        {
+            if (xpAwardIncrements > 0.0f)
+            {
+                player.getClass().skillUsageSucceeded(player, ESM::Skill::Mercantile, 0, xpAwardIncrements);
+            }
+        }
+
+
+        // End of EncoreMP system for calculating XP gain from value of items sold
+```
 
 The end result is that
 - You get XP based on the value of items you sell
@@ -4348,7 +4612,7 @@ Changes `Version.hpp` to,
 #define OPENMW_VERSION_HPP
 
 #define TES3MP_VERSION "0.8.1"
-#define TES3MP_PROTO_VERSION 806
+#define TES3MP_PROTO_VERSION 807
 
 #define TES3MP_DEFAULT_PASSW "blankpassword"
 #define TES3MP_MASTERSERVER_PASSW "12345"
@@ -4358,7 +4622,7 @@ Changes `Version.hpp` to,
 
 ```
 
-Working, this now produces a server and client that both have the internal checksum version of 806, instead of 10 for the core tes3mp release.
+Working, this now produces a server and client that both have the internal checksum version of 807, instead of 10 for the core tes3mp release.
 
 I have tested and it properly prevents you from connecting with the wrong version to the server, and from using the wrong client on a normal server.
 
@@ -4745,9 +5009,13 @@ Then forked elemental shield behaviour based on the result of the Boolean,
             {
                 x *= magicdamagetaken();
             }
-            else if ((victim == player) || (sourceIsPlayerAlly == true))
+            else if (victim == player) 
             {
-                x *= castenchantedDamagescale();
+                x *= magicDamageDealt();
+            }
+            else if (sourceIsPlayerAlly == true)
+            {
+                x *= allyDamageDealt();
             }
 
 
@@ -4799,7 +5067,7 @@ The Boolean was then used to fork the damage logic for spellcasting,
                 {
                     if (caster == player)
                     {
-                        magnitude *= castenchantedDamagescale();
+                        magnitude *= magicDamageDealt();
                     }
                     else if (casterIsPlayerAlly)
                     {
@@ -4838,7 +5106,7 @@ and also toggle damage scaling for on-use and cast-once (scroll) damage scaling
                 {
                     if (caster == player)
                     {
-                        magnitude *= castenchantedDamagescale();
+                        magnitude *= magicDamageDealt();
                     }
                     else if (casterIsPlayerAlly)
                     {

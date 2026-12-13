@@ -577,7 +577,8 @@ namespace MWClass
                 damage = std::max(1.f, damage);
                 if (!attacker.isEmpty())
                 {
-                    // fixed some bad guarding that was here pre V0.93.1, bugged it so that creatures didnt take reduced damage from difficulty
+                    // if the attacker or defender are the player, then call the normal damage scaling function (which has been adjusted to take tiers)
+                    // else if the attacker is the players ally, then reduce its melee damage dealt, but dont increase the damage it takes
 
                     MWWorld::Ptr player = MWMechanics::getPlayer();
                     if (ptr == player || attacker == player)
@@ -821,20 +822,22 @@ namespace MWClass
     {
         // Equipment armor rating is deliberately ignored.
 
+        // EncoreMP, add base AC and additional AC based on level
+
         float creaturearmour = 0.0f;
-        creaturearmour += 10.0f;
+        creaturearmour += 5.0f;
         creaturearmour += getCreatureStats(ptr).getMagicEffects().get(ESM::MagicEffect::Shield).getMagnitude();
 
         int creaturelevel = getCreatureStats(ptr).getLevel();
 
         if (creaturelevel >= 5)
         {
-            creaturearmour += 2.0f;
+            creaturearmour += 3.0f;
         }
 
         if (creaturelevel >= 10)
         {
-            creaturearmour += 3.0f;
+            creaturearmour += 4.0f;
         }
 
         return creaturearmour;

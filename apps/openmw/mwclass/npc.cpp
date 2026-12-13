@@ -1019,6 +1019,7 @@ namespace MWClass
 
                             float armorerx = 1.0f - (armorerSkill * 0.0075f);
 
+                            // accounts for difficulty scaling, otherwise it would use the base (pre difficulty mod) damage
                             Diffholder *= armourdamagetaken();
 
                             Diffholder = static_cast<int>(Diffholder * armorerx);
@@ -1057,6 +1058,7 @@ namespace MWClass
 
         if (ishealth)
         {
+            // check the attacker is not empty, and that the victim doesn't have god mode enabled (theres no need to scale damage if you are attacking someone in god mode)
             if (!attacker.isEmpty() && !godmode)
             {
                 if ((attacker == MWMechanics::getPlayer()) || (ptr == MWMechanics::getPlayer()))
@@ -1092,7 +1094,7 @@ namespace MWClass
                 {
                     if ((attacker == MWMechanics::getPlayer()) || (ptr == MWMechanics::getPlayer()))
                     {
-                        damage = scaleDamage(damage, attacker, ptr);
+                        damage = scaleHandDamage(damage, attacker, ptr);
                     }
                     else
                     {
@@ -1506,21 +1508,28 @@ namespace MWClass
                     float playerunarmoured = 0.0f;
                     float unarmouredskillmod = 0.0f;
 
-                    if (unarmoredSkill < 30.0f)
+
+                    if (unarmoredSkill > 100.0f)
                     {
-                        unarmouredskillmod = (unarmoredSkill / 3.0f);
+                        unarmouredskillmod += 135.0f;
+                        unarmouredskillmod += ((unarmoredSkill - 100.0f));
+                        playerunarmoured += unarmouredskillmod;
+                    }
+                    else if (unarmoredSkill < 30.0f)
+                    {
+                        unarmouredskillmod = (unarmoredSkill / 4.0f);
                         playerunarmoured += unarmouredskillmod;
                     }
                     else if (unarmoredSkill < 70.0f)
                     {
-                        unarmouredskillmod += 10.0f;
-                        unarmouredskillmod += ((unarmoredSkill - 30.0f )*1.625f);
+                        unarmouredskillmod += 7.50f;
+                        unarmouredskillmod += ((unarmoredSkill - 30.0f )*1.30f);
                         playerunarmoured += unarmouredskillmod;
                     }
                     else
                     {
-                        unarmouredskillmod += 75.0f;
-                        unarmouredskillmod += ((unarmoredSkill - 70.0f)*2.5f);
+                        unarmouredskillmod += 60.0f;
+                        unarmouredskillmod += ((unarmoredSkill - 70.0f)*2.50f);
                         playerunarmoured += unarmouredskillmod;
                     }
 

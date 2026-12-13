@@ -141,11 +141,12 @@ namespace MWGui
         //get all spell records in the game
         const auto& allSpells = MWBase::Environment::get().getWorld()->getStore().get<ESM::Spell>();
 
-        //make an empty vector to hold spells to be added to the merchant spell list
+        //make an empty vector to hold the encore spells to be added to the merchant spell list
         std::vector<const ESM::Spell*> encoreSpellsToAdd;
         std::vector<std::string> spellsToDelete;
 
-        //ranged based loop over merchant spells for sale, no modifying of original vector within this loop
+        //loop over the merchant spells for sale
+        //concat each spell with the prefix, then check if the resulting string is in the allspells record
         for (const ESM::Spell* s : spellsToSort)
         {
             if (!s) continue;

@@ -178,6 +178,7 @@ namespace MWMechanics
 
                 float armorerx = 1.0f - (armorerSkill * 0.0075f);
 
+                //this bit accounts for difficulty, otherwise it would use the base (pre difficulty mod) damage
                 damagetoshieldmodded *= armourdamagetaken();
 
                 damagetoshieldmodded = static_cast<int>(damagetoshieldmodded * armorerx);
@@ -576,6 +577,9 @@ namespace MWMechanics
                 }
             }
 
+            // note that for elemental shields the attacker is the one who is going to get hurt by the elemental shield
+            // the elemental shield originates from the defender, so the usual damage scaling logic appears to be reversed below
+            // but it is the correct way round
 
             MWWorld::Ptr player = MWMechanics::getPlayer();
 
@@ -583,11 +587,14 @@ namespace MWMechanics
             {
                 x *= magicdamagetaken();
             }
-            else if ((victim == player) || (sourceIsPlayerAlly == true))
+            else if (victim == player)
             {
-                x *= castenchantedDamagescale();
+                x *= magicDamageDealt();
             }
-
+            else if (sourceIsPlayerAlly == true)
+            {
+                x *= allyDamageDealt();
+            }
 
             MWMechanics::DynamicStat<float> health = attackerStats.getHealth();
             health.setCurrent(health.getCurrent() - x);
@@ -628,6 +635,7 @@ namespace MWMechanics
 
                     float armorerx = 1.0f - (armorerSkill * 0.0075f);
 
+                    // account for difficulty to stop it using base damage
                     x *= weapondamagetaken();
 
                     x = (armorerx * x);

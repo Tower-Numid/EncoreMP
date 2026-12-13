@@ -55,16 +55,16 @@ float onstrikeDamageScale()
     switch (tier)
     {
     case 1: return 1.00f;
-    case 2: return 0.75f;
-    case 3: return 0.50f;
-    case 4: return 0.30f;
-    case 5: return 0.20f;
-    case 6: return 0.15f;
+    case 2: return 0.85f;
+    case 3: return 0.70f;
+    case 4: return 0.50f;
+    case 5: return 0.33f;
+    case 6: return 0.25f;
     default: return 1.0f;
     }
 }
 
-float castenchantedDamagescale()
+float magicDamageDealt()
 {
     int tier = difficultyTier();
     switch (tier)

@@ -172,7 +172,7 @@ void Repair::repair(const MWWorld::Ptr &itemToRepair)
 
     if (tier == 3)
     {
-        if (slots[0] == static_cast<int>(MWWorld::InventoryStore::Slot_CarriedRight))
+        if (!slots.empty() && slots[0] == static_cast<int>(MWWorld::InventoryStore::Slot_CarriedRight))
         {
             /// the tier 3.5 version, whcih is slightly harder than 3 but still easier than the 4 weapons would otherwise be
             x = ((0.0051f * basepercent * basepercent) + (1.121f * basepercent) - 39.15f);

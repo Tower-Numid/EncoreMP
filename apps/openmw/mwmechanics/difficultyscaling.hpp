@@ -17,7 +17,7 @@ int difficultyTier();
 
 float onstrikeDamageScale();
 
-float castenchantedDamagescale();
+float magicDamageDealt();
 
 float magicdamagetaken();
 

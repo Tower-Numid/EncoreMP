@@ -348,7 +348,7 @@ namespace MWGui
         mTradeModel->transferItems();
         playerItemModel->transferItems();
 
-        ///snapshot the gold you recieve, if any, for EncoreMP XP calculations further down
+        // EncoreMP, snapshot the gold you recieve, if any, for EncoreMP XP calculations further down
         int goldRecieved = 0;
         if (mCurrentBalance > 0)
         {
@@ -381,82 +381,84 @@ namespace MWGui
             */
         }
 
-        /// EncoreMP system for calcualting XP gained from sales
+        // Start of EncoreMP system for calculating XP gain from value of items sold
 
-        int sumBaseSold = 0;
-        int sumBasePurchased = 0;
+        int sumSold = 0;
+        int sumPurchased = 0;
 
         if (!merchantBought.empty())
         {
-            ///sum the base gold value of all items you are selling
+            // Sum the capped barter value of all items you are selling
             for (const ItemStack& stack : merchantBought)
             {
-                MWWorld::Ptr objectPtr = stack.mBase;
-                int singleValue = objectPtr.getClass().getValue(objectPtr);
+                // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                const int cap = static_cast<int>(std::max(1.f, 0.60f * basePrice));
+                const int lowcap = static_cast<int>(0.20f * basePrice);
 
-                for (int i = 0; i < stack.mCount; ++i)
-                {
-                    if (singleValue > 0)
-                    {
-                        sumBaseSold += singleValue;
-                    }
-                }
+                const int sellingPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, false);
+
+                int localSellPrice = std::max(lowcap, sellingPrice);
+                localSellPrice = std::min(cap, localSellPrice);
+
+                sumSold += localSellPrice;
             }
 
-            ///sum the base gold value of all items you are recieving
+            // Sum the capped barter value of all items you are recieving
             if (!playerBought.empty())
             {
                 for (const ItemStack& stack : playerBought)
                 {
-                    MWWorld::Ptr objectPtr = stack.mBase;
-                    int singleValue = objectPtr.getClass().getValue(objectPtr);
+                    // if you change the cap logic, you must also change it in updateOffer, I duplicated the logic between them for this change
+                    const int basePrice = getEffectiveValue(stack.mBase, stack.mCount);
+                    const int cap = static_cast<int>(std::max(1.f, 0.90f * basePrice));
+                    const int lowcap = static_cast<int>(1.50f * basePrice);
 
-                    for (int i = 0; i < stack.mCount; ++i)
-                    {
-                        if (singleValue > 0)
-                        {
-                            sumBasePurchased += singleValue;
-                        }
-                    }
+                    const int buyingPrice =MWBase::Environment::get().getMechanicsManager()->getBarterOffer(mPtr, basePrice, true);
+
+
+                    int localBuyPrice = std::max(cap, buyingPrice);
+                    localBuyPrice = std::min(lowcap, localBuyPrice);
+
+                    sumPurchased += localBuyPrice;
                 }
 
             }
 
         }
 
-        MWWorld::Ptr playerPtr = MWBase::Environment::get().getWorld()->getPlayerPtr();
+        //MWWorld::Ptr playerPtr = MWBase::Environment::get().getWorld()->getPlayerPtr();
 
-        /// calculate the barter value of everything you sold
-        const int barterItemsSold = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(playerPtr, sumBaseSold, false);
 
-        ///calculate the barter value of everything you purchased
-        const int barterItemsPurchased = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(playerPtr, sumBasePurchased, true);
+        // Sum the gold you recieved and the barter value of the items you recieved
+        // To account for the player potentially recieving items in return for items, rather than gold
+        int totalValuePurchased = (sumPurchased + goldRecieved);
 
-        ///sum the gold you recieved and the barter value of the items you recieved
-        int totalValuePurchased = (barterItemsPurchased + goldRecieved);
+        // Cap the total value of what you have gained to be no more than the barter value of what you sold
+        // So that when selling you do not gain XP for the value of items recieved in return when they exceed your sale value
+        // Which could happen if you buy something for items in return, and have to top up the exchange with your own gold
+        totalValuePurchased = std::min(sumSold, totalValuePurchased);
 
-        ///cap the total value of what you have gained to be no more than the barter value of what you sold
-        totalValuePurchased = std::min(barterItemsSold, totalValuePurchased);
-
-        ///calculate the ratio of what your items were worth in this transaction to what you got
+        // Calculate the ratio of what your items were worth in this transaction to what you got
+        // This is to penalise XP gain if you are intentionally discounting your sale to get rid of items
         float xpMultiplier = 1.0f;
-        if (barterItemsSold > 0)
+        if (sumSold > 0)
         {
-            xpMultiplier = ((float)totalValuePurchased / (float)barterItemsSold);
+            xpMultiplier = ((float)totalValuePurchased / (float)sumSold);
         }
 
-        /// use the barter value of items sold to determine XP gain
+        // Use the barter value of items sold to determine XP gain
         float xpAwardIncrements = 0.0f;
-        if (barterItemsSold > 0)
+        if (sumSold > 0)
         {
-            xpAwardIncrements = (float(barterItemsSold) / 50.0f);
+            xpAwardIncrements = (float(sumSold) / 50.0f);
         }
 
-        ///apply the multiplier for potentially underselling items
+        // Apply the multiplier for potentially underselling items
         xpAwardIncrements *= xpMultiplier;
 
-        ///award experience if items were sold for a non zero value
-        if (barterItemsSold > 0)
+        // Award experience if items were sold for a non zero value
+        if (sumSold > 0)
         {
             if (xpAwardIncrements > 0.0f)
             {
@@ -465,7 +467,7 @@ namespace MWGui
         }
 
 
-        /// end of EncoreMP xp gain system
+        // End of EncoreMP system for calculating XP gain from value of items sold
 
 
         eventTradeDone();
